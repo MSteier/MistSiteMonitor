@@ -1,0 +1,256 @@
+<Window x:Class="MistSiteMonitor.App.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Mist Site Monitor - Mist Technologies"
+        Width="1120" Height="780" MinWidth="860" MinHeight="620"
+        WindowStartupLocation="CenterScreen"
+        Icon="/Assets/mist.ico"
+        FontFamily="Segoe UI"
+        Background="{DynamicResource WindowBackgroundBrush}"
+        Foreground="{DynamicResource TextPrimaryBrush}">
+
+    <Window.Resources>
+        <!-- Big indicator light: colour follows OverallState. -->
+        <Style x:Key="OrbStyle" TargetType="Ellipse">
+            <Setter Property="Fill" Value="{StaticResource AmberOrbBrush}" />
+            <Setter Property="Effect">
+                <Setter.Value>
+                    <DropShadowEffect Color="{StaticResource AmberColor}" BlurRadius="48" ShadowDepth="0" Opacity="0.85" />
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding OverallState}" Value="Operational">
+                    <Setter Property="Fill" Value="{StaticResource GreenOrbBrush}" />
+                    <Setter Property="Effect">
+                        <Setter.Value>
+                            <DropShadowEffect Color="{StaticResource GreenColor}" BlurRadius="48" ShadowDepth="0" Opacity="0.85" />
+                        </Setter.Value>
+                    </Setter>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding OverallState}" Value="Outage">
+                    <Setter Property="Fill" Value="{StaticResource RedOrbBrush}" />
+                    <Setter Property="Effect">
+                        <Setter.Value>
+                            <DropShadowEffect Color="{StaticResource RedColor}" BlurRadius="60" ShadowDepth="0" Opacity="1" />
+                        </Setter.Value>
+                    </Setter>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="HeadlineStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="32" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Foreground" Value="{StaticResource AmberBrush}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding OverallState}" Value="Operational">
+                    <Setter Property="Foreground" Value="{StaticResource GreenBrush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding OverallState}" Value="Outage">
+                    <Setter Property="Foreground" Value="{StaticResource RedBrush}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Status panel border: red when there is an outage. -->
+        <Style x:Key="StatusPanelStyle" TargetType="Border" BasedOn="{StaticResource CardBorder}">
+            <Setter Property="Padding" Value="28" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsOutage}" Value="True">
+                    <Setter Property="BorderBrush" Value="{StaticResource RedBrush}" />
+                    <Setter Property="BorderThickness" Value="2" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Dashboard button: becomes big and red during an outage. -->
+        <Style x:Key="DashboardButtonStyle" TargetType="Button" BasedOn="{StaticResource GhostButton}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsOutage}" Value="True">
+                    <Setter Property="Background" Value="{StaticResource RedBrush}" />
+                    <Setter Property="Foreground" Value="White" />
+                    <Setter Property="BorderThickness" Value="0" />
+                    <Setter Property="FontSize" Value="15" />
+                    <Setter Property="Padding" Value="22,14" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Card styles keyed on StateKey ("Up" / "Down" / "Warn"). -->
+        <Style x:Key="SiteCardStyle" TargetType="Border" BasedOn="{StaticResource CardBorder}">
+            <Setter Property="Margin" Value="8" />
+            <Setter Property="Padding" Value="20" />
+            <Setter Property="BorderThickness" Value="2" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding StateKey}" Value="Down">
+                    <Setter Property="BorderBrush" Value="{StaticResource RedBrush}" />
+                    <Setter Property="Background" Value="{StaticResource RedTintBrush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding StateKey}" Value="Warn">
+                    <Setter Property="BorderBrush" Value="{StaticResource AmberBrush}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="CardDotStyle" TargetType="Ellipse">
+            <Setter Property="Width" Value="14" />
+            <Setter Property="Height" Value="14" />
+            <Setter Property="Fill" Value="{StaticResource AmberBrush}" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding StateKey}" Value="Up">
+                    <Setter Property="Fill" Value="{StaticResource GreenBrush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding StateKey}" Value="Down">
+                    <Setter Property="Fill" Value="{StaticResource RedBrush}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="CardStatusTextStyle" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Foreground" Value="{StaticResource AmberBrush}" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding StateKey}" Value="Up">
+                    <Setter Property="Foreground" Value="{StaticResource GreenBrush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding StateKey}" Value="Down">
+                    <Setter Property="Foreground" Value="{StaticResource RedBrush}" />
+                    <Setter Property="FontSize" Value="18" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="ChromeButtonStyle" TargetType="Button" BasedOn="{StaticResource GhostButton}">
+            <Setter Property="Margin" Value="0,16,0,0" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding StateKey}" Value="Down">
+                    <Setter Property="Background" Value="{StaticResource RedBrush}" />
+                    <Setter Property="Foreground" Value="White" />
+                    <Setter Property="BorderThickness" Value="0" />
+                    <Setter Property="FontSize" Value="15" />
+                    <Setter Property="Padding" Value="16,13" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="28,22,28,18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <DockPanel Grid.Row="0" Margin="0,0,0,18" LastChildFill="False">
+            <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                <Image Source="/Assets/mist-logo.png" Width="44" Height="44" Margin="0,0,14,0" RenderOptions.BitmapScalingMode="HighQuality" />
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="MIST TECHNOLOGIES" FontSize="12" FontWeight="Bold" Foreground="{StaticResource BrandBrush}" />
+                    <TextBlock Text="Site Monitor" FontSize="26" FontWeight="SemiBold" />
+                </StackPanel>
+            </StackPanel>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button Content="REFRESH NOW" Command="{Binding RefreshNowCommand}" Style="{StaticResource MistButton}" Margin="0,0,10,0"
+                        ToolTip="Ask UptimeRobot for the latest status right now" />
+                <Button Content="SETTINGS" Command="{Binding OpenSettingsCommand}" Style="{StaticResource GhostButton}" />
+            </StackPanel>
+        </DockPanel>
+
+        <!-- Overall status: the most prominent element -->
+        <Border Grid.Row="1" Style="{StaticResource StatusPanelStyle}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <Ellipse Grid.Column="0" Width="128" Height="128" Margin="6,6,34,6" VerticalAlignment="Center"
+                         Style="{StaticResource OrbStyle}" />
+
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Headline}" Style="{StaticResource HeadlineStyle}" />
+                    <TextBlock Text="{Binding Detail}" FontSize="16" Margin="0,6,0,0" TextWrapping="Wrap"
+                               Foreground="{DynamicResource TextSecondaryBrush}" />
+
+                    <!-- Affected websites, in red -->
+                    <ItemsControl ItemsSource="{Binding DownSites}" Margin="0,10,0,0">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
+                                    <Ellipse Width="10" Height="10" Fill="{StaticResource RedBrush}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="{Binding}" FontSize="17" FontWeight="Bold" Foreground="{StaticResource RedBrush}" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <!-- Explanations (connection problems, paused monitors, ...) in amber -->
+                    <ItemsControl ItemsSource="{Binding Warnings}" Margin="0,8,0,0">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding StringFormat='&#x26A0; {0}'}" FontSize="13" Margin="0,3,0,0"
+                                           Foreground="{StaticResource AmberBrush}" TextWrapping="Wrap" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+
+                <Button Grid.Column="2" Content="OPEN UPTIMEROBOT DASHBOARD" Command="{Binding OpenDashboardCommand}"
+                        Style="{StaticResource DashboardButtonStyle}" VerticalAlignment="Center" Margin="20,0,0,0"
+                        ToolTip="Open dashboard.uptimerobot.com in your default browser" />
+            </Grid>
+        </Border>
+
+        <!-- Website cards -->
+        <ScrollViewer Grid.Row="2" Margin="-8,14,-8,0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <ItemsControl ItemsSource="{Binding Cards}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid Columns="{Binding DataContext.CardColumns, RelativeSource={RelativeSource AncestorType=Window}}" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource SiteCardStyle}">
+                            <StackPanel>
+                                <DockPanel LastChildFill="True">
+                                    <Ellipse DockPanel.Dock="Left" Style="{StaticResource CardDotStyle}" Margin="0,0,10,0" VerticalAlignment="Center" />
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding StatusLabel}" Style="{StaticResource CardStatusTextStyle}"
+                                               VerticalAlignment="Center" Margin="10,0,0,0" />
+                                    <TextBlock Text="{Binding Name}" FontSize="16" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                                               VerticalAlignment="Center" ToolTip="{Binding Name}" />
+                                </DockPanel>
+                                <TextBlock Text="{Binding Url}" Margin="24,6,0,0" FontSize="12.5" TextWrapping="Wrap"
+                                           Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <Separator Margin="0,14,0,10" Background="{DynamicResource DividerBrush}" />
+                                <TextBlock Text="{Binding ResponseTimeText}" FontSize="13" />
+                                <TextBlock Text="{Binding LastUpdatedText}" FontSize="13" Margin="0,4,0,0"
+                                           Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <TextBlock Text="{Binding Note}" FontSize="12.5" Margin="0,6,0,0" TextWrapping="Wrap"
+                                           Foreground="{StaticResource AmberBrush}" />
+                                <Button Content="LAUNCH IN CHROME" Command="{Binding LaunchChromeCommand}"
+                                        Style="{StaticResource ChromeButtonStyle}" ToolTip="{Binding Url}" />
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+
+        <!-- Footer: refresh timing -->
+        <DockPanel Grid.Row="3" Margin="0,12,0,0">
+            <TextBlock DockPanel.Dock="Right" Text="{Binding VersionText}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="{Binding LastSuccessText}" FontSize="12.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                <TextBlock Text="   |   " FontSize="12.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                <TextBlock Text="{Binding NextRefreshText}" FontSize="12.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+            </StackPanel>
+        </DockPanel>
+    </Grid>
+</Window>

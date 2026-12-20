@@ -1,0 +1,17 @@
+<Project>
+  <!-- Shared settings for every project in the solution. -->
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <Version>1.0.0</Version>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <FileVersion>1.0.0.0</FileVersion>
+    <InformationalVersion>1.0.0</InformationalVersion>
+    <Company>Mist Technologies</Company>
+    <Product>Mist Site Monitor</Product>
+    <Authors>Mist Technologies</Authors>
+    <Copyright>Copyright (c) 2026 Mist Technologies</Copyright>
+    <Description>Desktop status dashboard for UptimeRobot monitors.</Description>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+</Project>

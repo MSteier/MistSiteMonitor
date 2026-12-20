@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The Windows desktop app (WPF). Uses Windows Forms only for the
+    system-tray icon. No NuGet packages: everything comes with .NET 10.
+    Build on Windows:  dotnet build src\MistSiteMonitor.App -c Release
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AssemblyName>MistSiteMonitor</AssemblyName>
+    <RootNamespace>MistSiteMonitor.App</RootNamespace>
+    <ApplicationIcon>Assets\mist.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- WPF0001: Fluent ThemeMode is marked "for evaluation" in some .NET versions. -->
+    <NoWarn>$(NoWarn);WPF0001;SYSLIB1054</NoWarn>
+    <!-- Lets the project restore on non-Windows build agents too. -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\MistSiteMonitor.Core\MistSiteMonitor.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\mist.ico" />
+    <Resource Include="Assets\mist-logo.png" />
+  </ItemGroup>
+
+</Project>

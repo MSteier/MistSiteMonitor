@@ -1,0 +1,113 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Status colours (same in both themes). -->
+    <Color x:Key="GreenColor">#22C55E</Color>
+    <Color x:Key="RedColor">#EF4444</Color>
+    <Color x:Key="AmberColor">#F59E0B</Color>
+    <SolidColorBrush x:Key="GreenBrush" Color="#22C55E" />
+    <SolidColorBrush x:Key="RedBrush" Color="#EF4444" />
+    <SolidColorBrush x:Key="AmberBrush" Color="#F59E0B" />
+    <SolidColorBrush x:Key="RedTintBrush" Color="#33EF4444" />
+
+    <!-- Glowing "orb" fills for the big indicator light. -->
+    <RadialGradientBrush x:Key="GreenOrbBrush" GradientOrigin="0.35,0.3" Center="0.5,0.5" RadiusX="0.6" RadiusY="0.6">
+        <GradientStop Color="#BBF7D0" Offset="0" />
+        <GradientStop Color="#22C55E" Offset="0.45" />
+        <GradientStop Color="#15803D" Offset="1" />
+    </RadialGradientBrush>
+    <RadialGradientBrush x:Key="RedOrbBrush" GradientOrigin="0.35,0.3" Center="0.5,0.5" RadiusX="0.6" RadiusY="0.6">
+        <GradientStop Color="#FECACA" Offset="0" />
+        <GradientStop Color="#EF4444" Offset="0.45" />
+        <GradientStop Color="#991B1B" Offset="1" />
+    </RadialGradientBrush>
+    <RadialGradientBrush x:Key="AmberOrbBrush" GradientOrigin="0.35,0.3" Center="0.5,0.5" RadiusX="0.6" RadiusY="0.6">
+        <GradientStop Color="#FDE68A" Offset="0" />
+        <GradientStop Color="#F59E0B" Offset="0.45" />
+        <GradientStop Color="#B45309" Offset="1" />
+    </RadialGradientBrush>
+
+    <!-- Mist Technologies brand gradient (purple → blue → green). -->
+    <LinearGradientBrush x:Key="BrandBrush" StartPoint="0,0" EndPoint="1,0">
+        <GradientStop Color="#8B5CF6" Offset="0" />
+        <GradientStop Color="#3B82F6" Offset="0.5" />
+        <GradientStop Color="#10B981" Offset="1" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="AccentBrush" Color="#3B82F6" />
+
+    <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+
+    <!-- Rounded button used everywhere. -->
+    <Style x:Key="MistButton" TargetType="Button">
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="Background" Value="{StaticResource AccentBrush}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="16,9" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="8" Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bd" Property="Opacity" Value="0.88" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Bd" Property="Opacity" Value="0.72" />
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="White" />
+                            <Setter TargetName="Bd" Property="BorderThickness" Value="1" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Bd" Property="Opacity" Value="0.4" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="GhostButton" TargetType="Button" BasedOn="{StaticResource MistButton}">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+    </Style>
+
+    <Style x:Key="DangerButton" TargetType="Button" BasedOn="{StaticResource MistButton}">
+        <Setter Property="Background" Value="{StaticResource RedBrush}" />
+    </Style>
+
+    <Style x:Key="SectionHeader" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+        <Setter Property="Margin" Value="0,18,0,8" />
+    </Style>
+
+    <Style x:Key="HelpText" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="12.5" />
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <Style x:Key="CardBorder" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource CardBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="14" />
+        <Setter Property="Padding" Value="22" />
+    </Style>
+
+    <!-- Status text that turns red when the bound flag is true. -->
+    <Style x:Key="StatusMessage" TargetType="TextBlock" BasedOn="{StaticResource HelpText}">
+        <Setter Property="Margin" Value="0,8,0,0" />
+    </Style>
+</ResourceDictionary>
